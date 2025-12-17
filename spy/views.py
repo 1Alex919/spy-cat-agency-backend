@@ -78,6 +78,11 @@ class MissionViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # If cat has a completed mission, clear it first to avoid unique constraint violation
+        if existing_mission and existing_mission.is_completed:
+            existing_mission.cat = None
+            existing_mission.save(update_fields=["cat", "updated_at"])
+
         mission.cat = cat
         mission.save(update_fields=["cat", "updated_at"])
         serializer = MissionDetailSerializer(mission)
